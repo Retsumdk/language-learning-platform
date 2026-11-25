@@ -1,0 +1,218 @@
+// Production data contract. The in-memory repository mirrors these tables exactly,
+// so the API behaves the same whichever adapter is configured (STORAGE=postgres|memory).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  student
+  admin
+}
+
+enum Level {
+  A1
+  A2
+  B1
+  B2
+}
+
+enum QuestionType {
+  multiple_choice
+  true_false
+  fill_blank
+  matching
+}
+
+enum ProgressStatus {
+  not_started
+  in_progress
+  completed
+}
+
+model User {
+  id              String   @id @default(uuid())
+  firstName       String
+  lastName        String
+  email           String   @unique
+  passwordHash    String
+  role            Role     @default(student)
+  disabled        Boolean  @default(false)
+  nativeLanguage  Language? @relation("NativeLanguage", fields: [nativeLanguageId], references: [id])
+  nativeLanguageId String?
+  createdAt       DateTime @default(now())
+
+  languages UserLanguage[]
+  progress  Progress[]
+  attempts  QuizAttempt[]
+}
+
+model Language {
+  id       String  @id
+  name     String
+  code     String  @unique
+  isActive Boolean @default(true)
+
+  nativeSpeakers User[]         @relation("NativeLanguage")
+  courses        Course[]
+  preferences    UserLanguage[]
+}
+
+model UserLanguage {
+  id               String @id @default(uuid())
+  userId           String
+  languageId       String
+  proficiencyLevel Level
+  learningGoal     String
+  isPrimary        Boolean @default(false)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, languageId])
+}
+
+model Course {
+  id          String  @id @default(uuid())
+  languageId  String
+  title       String
+  description String
+  level       Level
+  isPublished Boolean @default(false)
+
+  language Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  modules  Module[]
+  lessons  Lesson[]
+}
+
+model Module {
+  id          String @id @default(uuid())
+  courseId    String
+  title       String
+  orderNumber Int
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, orderNumber])
+}
+
+model Lesson {
+  id                 String  @id @default(uuid())
+  courseId           String
+  moduleId           String
+  title              String
+  description        String
+  objectives         String[]
+  content            String
+  completionCriteria String
+  orderNumber        Int
+  isPublished        Boolean @default(false)
+
+  course     Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module     Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary[]
+  grammar    GrammarTopic[]
+  quiz       Quiz?
+  progress   Progress[]
+
+  @@unique([courseId, orderNumber])
+}
+
+model Vocabulary {
+  id               String  @id @default(uuid())
+  lessonId         String
+  word             String
+  translation      String
+  definition       String
+  example          String
+  pronunciationUrl String?
+  imageUrl         String?
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, word])
+}
+
+model GrammarTopic {
+  id          String   @id @default(uuid())
+  lessonId    String
+  title       String
+  explanation String
+  rules       String[]
+  examples    String[]
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, title])
+}
+
+model Quiz {
+  id           String @id @default(uuid())
+  lessonId     String @unique
+  title        String
+  passingScore Int    @default(70)
+
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions Question[]
+  attempts  QuizAttempt[]
+}
+
+model Question {
+  id           String       @id @default(uuid())
+  quizId       String
+  questionText String
+  questionType QuestionType
+  points       Int          @default(1)
+  orderNumber  Int
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@unique([quizId, orderNumber])
+}
+
+model Answer {
+  id         String  @id @default(uuid())
+  questionId String
+  answerText String
+  isCorrect  Boolean @default(false)
+  matchKey   String?
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, answerText])
+}
+
+model Progress {
+  id          String         @id @default(uuid())
+  userId      String
+  lessonId    String
+  status      ProgressStatus @default(not_started)
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+}
+
+model QuizAttempt {
+  id          String   @id @default(uuid())
+  userId      String
+  quizId      String
+  score       Float
+  passed      Boolean
+  answersJson String
+  completedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
+}

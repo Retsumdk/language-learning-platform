@@ -1,0 +1,26 @@
+{
+  "name": "language-learning-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SaySo language learning platform",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w backend",
+    "coverage": "npm run coverage -w backend",
+    "start": "node backend/dist/server.js",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}
