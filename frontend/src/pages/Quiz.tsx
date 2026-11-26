@@ -367,7 +367,12 @@ export default function Quiz() {
             ))}
             <div className="px-5 py-4">
               {notice && (
-                <p role="status" className="mb-3 text-sm font-medium text-amber-800">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="mb-3 text-sm font-medium text-amber-800"
+                >
                   {notice}
                 </p>
               )}

@@ -36,6 +36,18 @@ test.describe("a learner taking a quiz", () => {
     expect(body).not.toContain("matchKey");
   });
 
+  test("is told how many questions are left when none are answered yet", async ({ page }) => {
+    await page.goto(QUIZ);
+    await expect(page.getByText("0 of 4 answered")).toBeVisible();
+
+    await page.getByRole("button", { name: "Submit answers" }).click();
+
+    await expect(page.getByRole("status")).toContainText("Answer all 4 questions before submitting — 4 left.");
+    await expect(page.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    await expect(page.getByRole("heading", { level: 1, name: "Check your understanding" })).toBeVisible();
+    await expect(page.getByText("0 of 4 answered")).toBeVisible();
+  });
+
   test("is asked to finish every question before the quiz can be marked", async ({ page }) => {
     await page.goto(QUIZ);
     await page.getByRole("radio", { name: "Buenos días" }).check();
@@ -45,7 +57,6 @@ test.describe("a learner taking a quiz", () => {
     await expect(page.getByRole("status")).toContainText("Answer all 4 questions before submitting — 3 left.");
     await expect(page.getByRole("heading", { level: 1, name: "Check your understanding" })).toBeVisible();
   });
-
   test("is asked to sign in when marking needs an account, and keeps the answers on the page", async ({ page }) => {
     await page.goto(QUIZ);
     await answerEverythingCorrectly(page);
