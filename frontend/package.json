@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:demo": "tsc -p tsconfig.json --noEmit && vite build --config vite.config.demo.ts",
+    "demo:seed": "bun scripts/make-demo-seed.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

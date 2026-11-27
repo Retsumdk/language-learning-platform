@@ -1,3 +1,22 @@
+# Hosted demo
+
+**https://retsumdk.github.io/sayso-demo/** — the delivered app, seeded with the launch curriculum, running
+with no server: the API layer is the shipped service code compiled into the page, and the data lives in your
+browser. Sign in with `student@example.com` or `admin@example.com`, password `Password123!`.
+
+It is a static build (`frontend/demo.html` → `npm run build:demo`), so anything you change there is yours to
+break; "Reset demo data" in the footer puts the seed back. To rebuild and publish it:
+
+```bash
+cd frontend && npm run build:demo     # emits dist-demo/, served from a sub-path
+```
+
+`dist-demo/` is a finished static site: put it behind any static host at the same sub-path, keep a copy of
+`index.html` as `404.html` so deep links survive a reload, and it needs nothing else. `npm run demo:seed`
+re-bakes `src/demo/seed.json` from the curriculum in `backend/src/seed` if the content changes.
+
+For the real thing — server, database, sessions — use the commands below.
+
 # Run the app
 
 Three commands from a fresh clone:

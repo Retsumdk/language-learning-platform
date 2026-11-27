@@ -44,10 +44,13 @@ function DocumentTitle() {
   return null;
 }
 
+// Served from a sub-path on a static host the router needs the prefix; in the Node build BASE_URL is "/".
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
 export default function App() {
   return (
     <SessionProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={BASE}>
         <DocumentTitle />
         <Layout>
           <Routes>
