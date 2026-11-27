@@ -132,7 +132,7 @@ function ResultPanel({
           const graded = result.answers.find((answer) => answer.questionId === question.id);
           const given = graded?.given ?? null;
           const givenText =
-            question.questionType === "fill_blank" || question.questionType === "matching"
+            question.questionType === "fill_blank"
               ? given
               : optionText(question, given ?? undefined);
           return (

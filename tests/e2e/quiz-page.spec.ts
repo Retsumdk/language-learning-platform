@@ -99,6 +99,10 @@ test.describe("a learner taking a quiz", () => {
     await expect(page.getByText("Correct answer: Buenos días")).toBeVisible();
     await expect(page.getByText("Correct answer: me")).toBeVisible();
     await expect(page.getByText("Correct answer: hello")).toBeVisible();
+    await expect(page.getByText("your answer: adiós")).toBeVisible();
+    const matchingRow = page.getByRole("listitem").filter({ hasText: "Match the English to the Spanish" });
+    await expect(matchingRow).toContainText("your answer: adiós");
+    await expect(matchingRow).not.toContainText("_q4_");
   });
 
   test("reaches the quiz from the lesson page and comes back", async ({ page }) => {
