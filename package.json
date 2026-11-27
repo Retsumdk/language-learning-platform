@@ -15,7 +15,8 @@
     "start": "node backend/dist/server.js",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
-    "verify": "npm run typecheck && npm test && npm run build && npm run e2e"
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e",
+    "build:demo": "npm run build:demo -w frontend && rm -rf demo && cp -r frontend/dist-demo demo"
   },
   "engines": {
     "node": ">=20"
