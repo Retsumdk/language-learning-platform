@@ -11,6 +11,9 @@ import { installDemoApi, resetDemoData } from "./shim.js";
  */
 installDemoApi();
 
+const BANNER_HIDDEN_KEY = "sayso.demo.banner.hidden.v1";
+
+/** A slim bar along the bottom: it states what the demo is, hands over the demo logins, and can be dismissed. */
 function banner(): void {
   const bar = document.createElement("aside");
   bar.setAttribute("data-sayso-demo", "banner");
@@ -19,31 +22,30 @@ function banner(): void {
     "left:16px",
     "bottom:16px",
     "z-index:2147483647",
-    "max-width:min(360px,calc(100vw - 32px))",
-    "padding:10px 12px",
-    "border-radius:12px",
-    "background:rgba(24,24,27,0.94)",
+    "display:flex",
+    "align-items:center",
+    "gap:10px",
+    "max-width:calc(100vw - 32px)",
+    "padding:7px 10px 7px 12px",
+    "border-radius:999px",
+    "background:rgba(24,24,27,0.93)",
     "color:#fafafa",
     "border:1px solid rgba(255,255,255,0.14)",
-    "box-shadow:0 10px 30px rgba(0,0,0,0.28)",
-    "font:500 12px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif",
-    "letter-spacing:0.01em"
+    "box-shadow:0 8px 24px rgba(0,0,0,0.26)",
+    "font:500 11px/1.35 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif"
   ].join(";");
 
-  const title = document.createElement("div");
-  title.textContent = "Static demo — no server";
-  title.style.cssText = "font-weight:700;letter-spacing:0.06em;text-transform:uppercase;font-size:10px;opacity:0.65;margin-bottom:4px";
-
-  const body = document.createElement("div");
-  body.textContent =
-    "Lessons, quizzes, progress and admin tools run in your browser and save there. Sign in with student@example.com or admin@example.com, password Password123!";
+  const label = document.createElement("span");
+  label.innerHTML =
+    '<strong style="letter-spacing:0.06em;text-transform:uppercase;font-size:9px;opacity:0.6;margin-right:6px">Static demo</strong>' +
+    "data stays in this browser · <span style=\"opacity:0.75\">student@example.com / Password123!</span>";
 
   const reset = document.createElement("button");
   reset.type = "button";
-  reset.textContent = "Reset demo data";
+  reset.textContent = "Reset";
+  reset.title = "Reset demo data";
   reset.style.cssText = [
-    "margin-top:8px",
-    "padding:4px 9px",
+    "padding:3px 9px",
     "border-radius:999px",
     "border:1px solid rgba(255,255,255,0.25)",
     "background:transparent",
@@ -57,7 +59,21 @@ function banner(): void {
     window.location.reload();
   });
 
-  bar.append(title, body, reset);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "\u00d7";
+  close.setAttribute("aria-label", "Hide demo notice");
+  close.style.cssText = "border:0;background:transparent;color:inherit;font-size:15px;line-height:1;opacity:0.6;cursor:pointer;padding:0 2px";
+  close.addEventListener("click", () => {
+    try {
+      window.localStorage.setItem(BANNER_HIDDEN_KEY, "1");
+    } catch {
+      // Private-mode storage is optional here; the notice simply comes back next visit.
+    }
+    bar.remove();
+  });
+
+  bar.append(label, reset, close);
   document.body.append(bar);
 }
 
@@ -70,4 +86,10 @@ createRoot(container).render(
   </StrictMode>
 );
 
-banner();
+let bannerHidden = false;
+try {
+  bannerHidden = window.localStorage.getItem(BANNER_HIDDEN_KEY) === "1";
+} catch {
+  bannerHidden = false;
+}
+if (!bannerHidden) banner();
