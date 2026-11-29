@@ -138,3 +138,7 @@ Copy `.env.example` to `.env` when you need to override a default. Nothing is re
 ## Reporting a bug
 
 Email the team with the job reference `JOB-MWUWR68J-9SKMB` and the page you were on. Nothing here is production data.
+
+## License
+
+[MIT](LICENSE) © Retsumdk
