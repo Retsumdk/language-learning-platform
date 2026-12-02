@@ -1,6 +1,6 @@
 # Hosted demo
 
-**https://retsumdk.github.io/sayso-demo/** — the delivered app, seeded with the launch curriculum, running
+**https://retsumdk.github.io/language-learning-demo/** — the delivered app, seeded with the launch curriculum, running
 with no server: the API layer is the shipped service code compiled into the page, and the data lives in your
 browser. Sign in with `student@example.com` or `admin@example.com`, password `Password123!`.
 
