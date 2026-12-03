@@ -6,15 +6,15 @@ import { renameSync } from "node:fs";
 
 /**
  * The demo build: the same app, compiled for a static host at a sub-path
- * (https://retsumdk.github.io/sayso-demo/) where no Node process can answer /api/*.
+ * (https://retsumdk.github.io/language-learning-demo/) where no Node process can answer /api/*.
  *
  * Two differences from `vite.config.ts`, both forced by hosting:
- *  - `base` puts every asset and route under /sayso-demo/ so GitHub Pages serves them.
+ *  - `base` puts every asset and route under /language-learning-demo/ so GitHub Pages serves them.
  *  - `node:crypto` is aliased to a 12-line browser stand-in, because the repository mints ids with
  *    randomUUID. Everything else — zod validation, bcrypt, scoring, progress maths — is the shipped code.
  */
 export default defineConfig({
-  base: "/sayso-demo/",
+  base: "/language-learning-demo/",
   plugins: [
     react(),
     tailwindcss(),
