@@ -362,7 +362,13 @@ export default function Quiz() {
                 index={index}
                 draft={drafts[question.id]}
                 disabled={submitting}
-                onChange={(next) => setDrafts((current) => ({ ...current, [question.id]: next }))}
+                onChange={(next) => {
+                  setDrafts((current) => ({ ...current, [question.id]: next }));
+                  // The "answer everything first" notice is about the count; the moment it changes
+                  // the sentence stops being true, so it goes with the count instead of waiting for
+                  // the next submit (D-103).
+                  setNotice(null);
+                }}
               />
             ))}
             <div className="px-5 py-4">

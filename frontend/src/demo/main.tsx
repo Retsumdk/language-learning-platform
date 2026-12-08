@@ -27,6 +27,9 @@ function banner(): void {
     "gap:10px",
     "max-width:calc(100vw - 32px)",
     "padding:7px 10px 7px 12px",
+    // The bar floats over the page; anything under it must still be clickable, so the bar itself
+    // never takes a pointer and only its own buttons do (D-102).
+    "pointer-events:none",
     "border-radius:999px",
     "background:rgba(24,24,27,0.93)",
     "color:#fafafa",
@@ -52,7 +55,8 @@ function banner(): void {
     "color:inherit",
     "font:inherit",
     "font-size:11px",
-    "cursor:pointer"
+    "cursor:pointer",
+    "pointer-events:auto"
   ].join(";");
   reset.addEventListener("click", () => {
     resetDemoData();
@@ -63,18 +67,45 @@ function banner(): void {
   close.type = "button";
   close.textContent = "\u00d7";
   close.setAttribute("aria-label", "Hide demo notice");
-  close.style.cssText = "border:0;background:transparent;color:inherit;font-size:15px;line-height:1;opacity:0.6;cursor:pointer;padding:0 2px";
+  close.style.cssText =
+    "border:0;background:transparent;color:inherit;font-size:15px;line-height:1;opacity:0.6;cursor:pointer;padding:0 2px;pointer-events:auto";
   close.addEventListener("click", () => {
     try {
       window.localStorage.setItem(BANNER_HIDDEN_KEY, "1");
     } catch {
       // Private-mode storage is optional here; the notice simply comes back next visit.
     }
+    releaseSpace();
     bar.remove();
   });
 
   bar.append(label, reset, close);
   document.body.append(bar);
+  reserveSpace(bar);
+}
+
+/**
+ * The bar is fixed to the bottom of the viewport, so the document has to end above it: without this
+ * the last control on a page (the quiz's "Submit answers" at a 633 px-tall viewport) sits underneath
+ * the bar and a click on its centre lands on the bar instead (D-102). The height is measured rather
+ * than assumed because the bar wraps to two lines on a narrow screen.
+ */
+function reserveSpace(bar: HTMLElement): void {
+  const apply = () => {
+    const height = Math.ceil(bar.getBoundingClientRect().height);
+    if (height <= 0) return;
+    const space = `${height + 16}px`;
+    document.body.style.paddingBottom = space;
+    document.documentElement.style.scrollPaddingBottom = space;
+  };
+  apply();
+  const observer = typeof ResizeObserver === "function" ? new ResizeObserver(apply) : null;
+  observer?.observe(bar);
+}
+
+function releaseSpace(): void {
+  document.body.style.paddingBottom = "";
+  document.documentElement.style.scrollPaddingBottom = "";
 }
 
 const container = document.getElementById("root");

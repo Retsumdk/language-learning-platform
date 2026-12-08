@@ -16,7 +16,8 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
     "verify": "npm run typecheck && npm test && npm run build && npm run e2e",
-    "build:demo": "npm run build:demo -w frontend && rm -rf demo && cp -r frontend/dist-demo demo"
+    "build:demo": "npm run build:demo -w frontend && rm -rf demo && cp -r frontend/dist-demo demo",
+    "e2e:demo": "playwright test --config playwright.demo.config.ts"
   },
   "engines": {
     "node": ">=20"
