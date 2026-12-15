@@ -8,7 +8,7 @@ on:
 jobs:
   unit:
     name: typecheck, tests, build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +22,9 @@ jobs:
 
   e2e:
     name: browser flows
-    runs-on: ubuntu-latest
+    # Playwright 1.65 does not ship a Chromium build for the newer runner
+    # images yet; pin the LTS image so the browser install stays deterministic.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
